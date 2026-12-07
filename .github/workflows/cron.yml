@@ -1,0 +1,21 @@
+# Plano B de cron, grátis: o GitHub chama o seu site a cada 5 minutos.
+# O GitHub pode atrasar ou pular execuções em horários de pico; por isso o
+# cron-job.org (veja o README) é o principal e este é o reserva.
+# Configure em: Settings > Secrets and variables > Actions
+#   SITE_URL     = https://seu-projeto.vercel.app
+#   CRON_SECRET  = o mesmo valor da variável na Vercel
+name: coleta-views
+on:
+  schedule:
+    - cron: "*/5 * * * *"
+  workflow_dispatch:
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Chamar /api/cron
+        run: |
+          curl -sS --fail-with-body --max-time 90 \
+            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
+            "${{ secrets.SITE_URL }}/api/cron"
