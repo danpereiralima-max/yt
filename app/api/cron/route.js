@@ -7,8 +7,10 @@ export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
 export async function GET(req) {
-  if (!isCron(req)) return NextResponse.json({ ok: false, error: "não autorizado" }, { status: 401 });
+  // Sem segredo, a chamada só coleta se já passou o intervalo mínimo (protege a cota).
+  // Forçar uma coleta fora de hora (?force=1) exige o CRON_SECRET.
   const force = new URL(req.url).searchParams.get("force") === "1";
+  if (force && !isCron(req)) return NextResponse.json({ ok: false, error: "force=1 exige o CRON_SECRET" }, { status: 401 });
   try {
     const out = await withLock(async () => {
       const state = await loadState();

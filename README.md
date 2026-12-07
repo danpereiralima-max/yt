@@ -44,7 +44,7 @@ quando há muitos canais (até ~27 canais dá para manter 5 em 5 minutos).
 2. Antes de clicar em Deploy, abra **Environment Variables** e adicione:
    - `YOUTUBE_API_KEY` = a chave do passo 1
    - `ADMIN_PASSWORD` = uma senha para adicionar e remover canais
-   - `CRON_SECRET` = um texto longo e aleatório (ex.: gere em https://www.uuidgenerator.net)
+   - `CRON_SECRET` = um texto longo e aleatório (só usado para forçar coletas; ex.: gere em https://www.uuidgenerator.net)
 3. Clique em **Deploy**.
 
 ### 4. Ligar o Upstash Redis (grátis)
@@ -53,20 +53,18 @@ quando há muitos canais (até ~27 canais dá para manter 5 em 5 minutos).
 2. Conecte ao projeto. A Vercel cria sozinha as variáveis `KV_REST_API_URL` e `KV_REST_API_TOKEN`.
 3. Aba **Deployments** → nos três pontinhos do último deploy → **Redeploy** (para ele enxergar as novas variáveis).
 
-### 5. Ligar o cron a cada 5 minutos (cron-job.org, grátis)
+### 5. Ligar o cron a cada 5 minutos (grátis)
 
-1. Crie conta em https://cron-job.org e clique em **Create cronjob**.
-2. **URL**: `https://SEU-PROJETO.vercel.app/api/cron?key=SEU_CRON_SECRET`
-3. **Execution schedule**: *Every 5 minutes*.
-4. Salve (as outras opções podem ficar no padrão).
-5. Clique em **Test run**: a resposta deve ter `"ok": true`.
+**Opção A — GitHub Actions (já vem no repositório):** abra `.github/workflows/cron.yml` no GitHub,
+clique no lápis, troque `COLOQUE_AQUI_O_ENDERECO_DO_SITE` pelo endereço do seu site
+(ex.: `https://yt-abc.vercel.app`) e clique em **Commit changes**. Pronto: roda a cada 5 minutos.
+Na aba **Actions** você vê cada execução.
 
+**Opção B — cron-job.org (mais pontual):** crie conta em https://cron-job.org, **Create cronjob**,
+URL `https://SEU-PROJETO.vercel.app/api/cron`, *Every 5 minutes*, salve.
+
+Pode usar as duas juntas: o site ignora chamadas que chegam cedo demais.
 O arquivo `vercel.json` também liga um cron da própria Vercel 1 vez por dia, como reserva.
-
-**Plano B (opcional):** `.github/workflows/cron.yml` faz o mesmo pelo GitHub Actions. Para usar, em
-**Settings → Secrets and variables → Actions** do repositório crie `SITE_URL` (ex.: `https://seu-projeto.vercel.app`)
-e `CRON_SECRET`. O GitHub às vezes atrasa execuções; por isso o cron-job.org é o principal.
-Usar os dois ao mesmo tempo não tem problema: o site ignora chamadas que chegam cedo demais.
 
 ### 6. Adicionar os canais
 
@@ -84,6 +82,8 @@ Adicionar e remover canais exige a senha.
 **"o cron parece parado"** aparece quando não há coleta há um tempo: confira o histórico no cron-job.org.
 
 **Forçar uma coleta agora:** abra `https://SEU-PROJETO.vercel.app/api/cron?key=SEU_CRON_SECRET&force=1`.
+
+**`CRON_SECRET` serve para quê?** Só para forçar coletas fora de hora. O cron normal não precisa dele.
 
 **Testar no computador:** copie `.env.example` para `.env.local`, preencha e rode `npm install` e `npm run dev`.
 

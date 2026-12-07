@@ -1,14 +1,15 @@
-# Plano B de cron, grátis: o GitHub chama o seu site a cada 5 minutos.
-# O GitHub pode atrasar ou pular execuções em horários de pico; por isso o
-# cron-job.org (veja o README) é o principal e este é o reserva.
-# Configure em: Settings > Secrets and variables > Actions
-#   SITE_URL     = https://seu-projeto.vercel.app
-#   CRON_SECRET  = o mesmo valor da variável na Vercel
+# Cron grátis: o GitHub chama o seu site a cada 5 minutos para coletar as views.
+# Só precisa do endereço do site abaixo. O site ignora chamadas que chegam cedo
+# demais, então não há risco de gastar a cota do YouTube.
+# Obs.: o GitHub pode atrasar alguns minutos em horários de pico e pausa crons
+# de repositórios sem nenhum commit por 60 dias (é só reativar na aba Actions).
 name: coleta-views
 on:
   schedule:
     - cron: "*/5 * * * *"
   workflow_dispatch:
+env:
+  SITE_URL: "COLOQUE_AQUI_O_ENDERECO_DO_SITE" # ex.: https://yt-abc.vercel.app
 jobs:
   ping:
     runs-on: ubuntu-latest
@@ -16,6 +17,7 @@ jobs:
     steps:
       - name: Chamar /api/cron
         run: |
-          curl -sS --fail-with-body --max-time 90 \
-            -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}" \
-            "${{ secrets.SITE_URL }}/api/cron"
+          if [[ "$SITE_URL" != https://* ]]; then
+            echo "Defina SITE_URL no arquivo .github/workflows/cron.yml"; exit 0
+          fi
+          curl -sS --fail-with-body --max-time 90 "${SITE_URL%/}/api/cron"
