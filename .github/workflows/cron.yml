@@ -9,7 +9,7 @@ on:
     - cron: "*/5 * * * *"
   workflow_dispatch:
 env:
-  SITE_URL: "COLOQUE_AQUI_O_ENDERECO_DO_SITE" # ex.: https://yt-abc.vercel.app
+  SITE_URL: "https://yt-seven-pied.vercel.app"
 jobs:
   ping:
     runs-on: ubuntu-latest
